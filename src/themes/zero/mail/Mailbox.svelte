@@ -457,12 +457,12 @@
 			</div>
 		{:else}
 			{#await import('./ThreadPane.svelte')}
-				<div class="z-empty">{t('common.loading')}</div>
+				<div class="z-empty" role="status">{t('common.loading')}</div>
 			{:then { default: ThreadPane }}
 				<ThreadPane id={threadId} {view} onClose={() => setThread(null)} onRead={markThreadRead} />
 			{:catch}
 				<div class="z-empty">
-					<p>{t('common.networkError')}</p>
+					<p role="alert">{t('common.networkError')}</p>
 					<button type="button" class="z-ghost-btn" onclick={() => setThread(null)}>{t('thread.close')}</button>
 				</div>
 			{/await}

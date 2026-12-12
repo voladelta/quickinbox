@@ -225,16 +225,27 @@
 
 	async function toggleStar(thread: ThreadSummary) {
 		const isStarred = !thread.is_starred;
+		actionError = '';
 		items = items.map((row) =>
 			row.thread_id === thread.thread_id ? { ...row, is_starred: isStarred } : row
 		);
 
-		await fetch(`/api/mail/${thread.latest_id}`, {
-			method: 'PATCH',
-			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify({ isStarred })
-		});
-		await invalidateAll();
+		try {
+			const response = await fetch(`/api/mail/${thread.latest_id}`, {
+				method: 'PATCH',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ isStarred })
+			});
+			if (!response.ok) {
+				items = mailbox.threads;
+				actionError = t('mailbox.updateFailed');
+				return;
+			}
+			await invalidateAll();
+		} catch {
+			items = mailbox.threads;
+			actionError = t('mailbox.updateNetwork');
+		}
 	}
 
 	/** Builds a URL for this mailbox with some query params changed. */

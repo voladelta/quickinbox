@@ -395,15 +395,19 @@
 {#if composeOpen}
 	{#await import('./overlays/ComposeDialog.svelte')}
 		<div class="z-overlay" role="status">
-			<div class="z-compose-stage">{t('common.loading')}</div>
+			<div class="z-compose-stage">
+				<div class="z-empty">{t('common.loading')}</div>
+			</div>
 		</div>
 	{:then { default: ComposeDialog }}
 		<ComposeDialog addresses={data.addresses} {draftId} onClose={closeCompose} />
 	{:catch}
 		<div class="z-overlay">
 			<div class="z-compose-stage">
-				<p role="alert">{t('common.networkError')}</p>
-				<button type="button" class="z-ghost-btn" onclick={closeCompose}>{t('common.close')}</button>
+				<div class="z-empty">
+					<p role="alert">{t('common.networkError')}</p>
+					<button type="button" class="z-ghost-btn" onclick={closeCompose}>{t('common.close')}</button>
+				</div>
 			</div>
 		</div>
 	{/await}
