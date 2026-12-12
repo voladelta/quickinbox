@@ -1,17 +1,21 @@
 import en from '../../../messages/en.json';
-import es from '../../../messages/es.json';
-import fr from '../../../messages/fr.json';
-import zhCN from '../../../messages/zh-CN.json';
 import { DEFAULT_LOCALE, parseLocale, type Locale } from './locales';
 
 type MessageTree = Record<string, unknown>;
 
-const catalogs: Record<Locale, MessageTree> = {
-	en: en as MessageTree,
-	fr: fr as MessageTree,
-	'zh-CN': zhCN as MessageTree,
-	es: es as MessageTree
+// Cache by locale so concurrent server renders can use different languages.
+const catalogs: Partial<Record<Locale, MessageTree>> = { en };
+const loaders = {
+	fr: () => import('../../../messages/fr.json'),
+	'zh-CN': () => import('../../../messages/zh-CN.json'),
+	es: () => import('../../../messages/es.json')
 };
+
+export async function loadCatalog(value: string): Promise<void> {
+	const locale = parseLocale(value);
+	if (locale === 'en' || catalogs[locale]) return;
+	catalogs[locale] = (await loaders[locale]()).default;
+}
 
 export type TranslateParams = Record<string, string | number>;
 
@@ -35,9 +39,9 @@ function interpolate(template: string, params?: TranslateParams): string {
 
 export function translate(locale: string, key: string, params?: TranslateParams): string {
 	const resolved = parseLocale(locale);
-	const fromLocale = lookup(catalogs[resolved], key);
-	const fromEnglish = resolved === DEFAULT_LOCALE ? undefined : lookup(catalogs.en, key);
-	const template = fromLocale ?? fromEnglish ?? key;
+	const catalog = catalogs[resolved];
+	const translated = catalog && lookup(catalog, key);
+	const template = translated ?? (resolved !== DEFAULT_LOCALE ? lookup(en, key) : undefined) ?? key;
 	return interpolate(template, params);
 }
 

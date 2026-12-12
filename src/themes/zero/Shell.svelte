@@ -8,7 +8,6 @@
 	import AccountHeader from './AccountHeader.svelte';
 	import Icon from './icons/Icon.svelte';
 	import CommandPalette from './overlays/CommandPalette.svelte';
-	import ComposeDialog from './overlays/ComposeDialog.svelte';
 	import ShortcutsSheet from './overlays/ShortcutsSheet.svelte';
 	import './tokens.css';
 	import './shell.css';
@@ -394,7 +393,20 @@
 </div>
 
 {#if composeOpen}
-	<ComposeDialog addresses={data.addresses} draftId={draftId} onClose={closeCompose} />
+	{#await import('./overlays/ComposeDialog.svelte')}
+		<div class="z-overlay" role="status">
+			<div class="z-compose-stage">{t('common.loading')}</div>
+		</div>
+	{:then { default: ComposeDialog }}
+		<ComposeDialog addresses={data.addresses} {draftId} onClose={closeCompose} />
+	{:catch}
+		<div class="z-overlay">
+			<div class="z-compose-stage">
+				<p role="alert">{t('common.networkError')}</p>
+				<button type="button" class="z-ghost-btn" onclick={closeCompose}>{t('common.close')}</button>
+			</div>
+		</div>
+	{/await}
 {/if}
 
 {#if paletteOpen}

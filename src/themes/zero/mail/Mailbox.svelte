@@ -18,7 +18,6 @@
 		ThreadSummary
 	} from '$lib/types';
 	import Icon from '../icons/Icon.svelte';
-	import ThreadPane from './ThreadPane.svelte';
 
 	let {
 		view,
@@ -31,15 +30,14 @@
 	} = $props();
 
 	let selected = $state<string[]>([]);
-	let items = $state<ThreadSummary[]>([]);
+	// Render the server rows immediately. Optimistic edits last until the next mailbox load.
+	let items = $derived(mailbox.threads);
 	let refreshing = $state(false);
 	let isMac = $state(true);
 	let viewsOpen = $state(false);
 
 	$effect(() => {
-		const next = mailbox.threads;
-		items = next;
-		const ids = new Set(next.map((thread) => thread.thread_id));
+		const ids = new Set(mailbox.threads.map((thread) => thread.thread_id));
 		selected = untrack(() => selected).filter((id) => ids.has(id));
 	});
 
@@ -447,12 +445,27 @@
 	</section>
 
 	<section class="z-panel z-read">
-		<ThreadPane
-			id={threadId}
-			view={view}
-			onClose={() => setThread(null)}
-			onCompose={openCompose}
-			onRead={markThreadRead}
-		/>
+		{#if !threadId}
+			<div class="z-empty">
+				<img src={dark ? '/themes/zero/empty-state.svg' : '/themes/zero/empty-state-light.svg'} alt="" />
+				<p class="z-empty-title">{t('mailbox.empty.zero')}</p>
+				<p class="z-empty-copy">{t('thread.chooseEmail')}</p>
+				<button type="button" class="z-ghost-btn" onclick={openCompose}>
+					<Icon name="Mail" size={14} />
+					{t('thread.sendEmail')}
+				</button>
+			</div>
+		{:else}
+			{#await import('./ThreadPane.svelte')}
+				<div class="z-empty">{t('common.loading')}</div>
+			{:then { default: ThreadPane }}
+				<ThreadPane id={threadId} {view} onClose={() => setThread(null)} onRead={markThreadRead} />
+			{:catch}
+				<div class="z-empty">
+					<p>{t('common.networkError')}</p>
+					<button type="button" class="z-ghost-btn" onclick={() => setThread(null)}>{t('thread.close')}</button>
+				</div>
+			{/await}
+		{/if}
 	</section>
 </div>

@@ -8,18 +8,18 @@ import { DEFAULT_LOCALE } from '$lib/i18n/locales';
 
 export const load: LayoutServerLoad = async ({ locals, platform }) => {
 	const db = platform?.env.DB;
-	const ready = Boolean(db && locals.user && !locals.user.must_change_password);
-
-	// The sidebar shows these on every page, so they load with the shell.
-	const counts = ready
-		? await getMailboxCounts(db!, locals.user!.id, locals.activeDomainId)
-		: emptyMailboxCounts();
-	const labels = ready ? await listLabels(db!, locals.user!.id) : [];
-	// Offer "Draft reply" only when there is a model to write it.
-	const aiDrafting = ready ? await hasAiProvider(db!, locals.user!.id) : false;
+	const user = locals.user;
+	const [counts, labels, aiDrafting] =
+		db && user && !user.must_change_password
+			? await Promise.all([
+					getMailboxCounts(db, user.id, locals.activeDomainId),
+					listLabels(db, user.id),
+					hasAiProvider(db, user.id)
+				])
+			: [emptyMailboxCounts(), [], false];
 
 	return {
-		user: locals.user,
+		user,
 		domains: locals.domains,
 		addresses: locals.addresses,
 		activeDomainId: locals.activeDomainId,

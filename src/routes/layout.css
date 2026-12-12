@@ -1,8 +1,8 @@
 @import 'tailwindcss';
-@import 'remixicon/fonts/remixicon.css';
+@import '@fontsource-variable/inter' (min-width: 901px);
 
 @theme {
-	--font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+	--font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
 	--color-bg: #fafafa;
 	--color-surface: #ffffff;
 	--color-surface-muted: #f5f5f5;
@@ -89,7 +89,7 @@ html {
 }
 
 html[lang='zh-CN'] {
-	--font-sans: 'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei',
+	--font-sans: 'Inter Variable', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei',
 		ui-sans-serif, system-ui, sans-serif;
 }
 

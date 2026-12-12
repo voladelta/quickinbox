@@ -25,13 +25,11 @@
 		id,
 		view,
 		onClose,
-		onCompose,
 		onRead
 	}: {
-		id: string | null;
+		id: string;
 		view: MailboxView;
 		onClose: () => void;
-		onCompose?: () => void;
 		onRead?: (threadId: string) => void;
 	} = $props();
 
@@ -44,7 +42,7 @@
 	type ReplyMode = 'reply' | 'replyAll' | 'forward' | 'forwardAll';
 
 	let thread = $state<ThreadPayload | null>(null);
-	let loading = $state(false);
+	let loading = $state(true);
 	let error = $state('');
 	let opened = $state<Set<string>>(new Set());
 	let replyOpen = $state(false);
@@ -63,7 +61,6 @@
 	let sendKey = crypto.randomUUID();
 	let sendError = $state('');
 	let drafting = $state(false);
-	let dark = $state(false);
 	let detailsFor = $state<string | null>(null);
 	let menuFor = $state<string | null>(null);
 	let labelsBusy = $state(false);
@@ -77,15 +74,7 @@
 	);
 
 	$effect(() => {
-		dark = document.documentElement.dataset.theme === 'dark';
-	});
-
-	$effect(() => {
 		const current = id;
-		if (!current) {
-			thread = null;
-			return;
-		}
 		let cancelled = false;
 		loading = true;
 		error = '';
@@ -473,19 +462,7 @@
 	onclick={closeMenus}
 />
 
-{#if !id}
-	<div class="z-empty">
-		<img src={dark ? '/themes/zero/empty-state.svg' : '/themes/zero/empty-state-light.svg'} alt="" />
-		<p class="z-empty-title">{t('mailbox.empty.zero')}</p>
-		<p class="z-empty-copy">{t('thread.chooseEmail')}</p>
-		{#if onCompose}
-			<button type="button" class="z-ghost-btn" onclick={onCompose}>
-				<Icon name="Mail" size={14} />
-				{t('thread.sendEmail')}
-			</button>
-		{/if}
-	</div>
-{:else if loading}
+{#if loading}
 	<div class="z-empty">{t('common.loading')}</div>
 {:else if error}
 	<div class="z-empty">{error}</div>

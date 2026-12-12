@@ -62,8 +62,8 @@
 		return addresses.find((address) => address.id === thread.address_id) ?? null;
 	}
 
-	// Local copy so stars and reads can flip before the server round trip lands.
-	let items = $state<ThreadSummary[]>([]);
+	// Render the server rows immediately. Optimistic edits last until the next mailbox load.
+	let items = $derived(mailbox.threads);
 	let selected = $state<string[]>([]);
 	let busy = $state(false);
 	let actionError = $state('');
@@ -79,9 +79,7 @@
 	let pressY = 0;
 
 	$effect(() => {
-		const next = mailbox.threads;
-		items = next;
-		const ids = new Set(next.map((thread) => thread.thread_id));
+		const ids = new Set(mailbox.threads.map((thread) => thread.thread_id));
 		selected = untrack(() => selected).filter((id) => ids.has(id));
 	});
 
