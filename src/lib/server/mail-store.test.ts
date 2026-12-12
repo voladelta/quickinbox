@@ -167,56 +167,40 @@ test('mailbox cursor reads one users row, not the mailbox', async () => {
 	assert.deepEqual(queries[0].binds, ['user-1']);
 });
 
-test('mailbox counts keep Primary unread separate from Social and exclude spam from every tab', async () => {
-	let sql = '';
-	const db = {
-		prepare(query: string) {
-			sql = query;
-			return {
-				bind() {
-					return {
-						async first() {
-							return {
-								inbox: 5,
-								inbox_unread: 3,
-								primary_count: 3,
-								primary_unread: 2,
-								social: 2,
-								social_unread: 1,
-								promotions: 0,
-								promotions_unread: 0,
-								updates: 0,
-								updates_unread: 0,
-								forums: 0,
-								forums_unread: 0,
-								archive: 0,
-								starred: 0,
-								drafts: 0,
-								sent: 0,
-								trash: 0,
-								spam: 4
-							};
-						}
-					};
-				}
-			};
-		}
-	} as unknown as D1Database;
+test('sidebar counts distinct conversations per tab, folder, user and domain', async () => {
+	const { db, sqlite } = createTestDb();
+	insertTestUser(sqlite);
+	insertTestUser(sqlite, 'user-2');
+	sqlite.exec(`
+		INSERT INTO domains (id, name) VALUES ('d1', 'one.test'), ('d2', 'two.test');
+		INSERT INTO emails (
+			id, thread_id, user_id, domain_id, direction, from_addr, to_addr, subject,
+			category, is_read, is_starred, spam_at, archived_at, deleted_at, status
+		) VALUES
+			('m1', 't', 'user-1', 'd1', 'inbound', 'a', 'b', 'x', 'primary', 1, 1, NULL, NULL, NULL, NULL),
+			('m2', 't', 'user-1', 'd1', 'inbound', 'a', 'b', 'x', 'primary', 1, 1, NULL, NULL, NULL, NULL),
+			('m3', 't', 'user-1', 'd1', 'inbound', 'a', 'b', 'x', 'social', 0, 0, NULL, NULL, NULL, NULL),
+			('m4', 't', 'user-1', 'd1', 'outbound', 'b', 'a', 'x', 'primary', 1, 0, NULL, 'now', NULL, 'sent'),
+			('m5', NULL, 'user-1', 'd1', 'inbound', 'a', 'b', 'x', 'primary', 0, 0, NULL, NULL, NULL, NULL),
+			('m6', NULL, 'user-1', 'd1', 'inbound', 'a', 'b', 'x', 'social', 0, 1, 'now', NULL, NULL, NULL),
+			('m7', NULL, 'user-1', 'd1', 'inbound', 'a', 'b', 'x', 'updates', 0, 0, 'now', NULL, 'now', NULL),
+			('m8', NULL, 'user-1', 'd1', 'outbound', 'b', 'a', 'x', 'primary', 1, 1, NULL, NULL, NULL, 'draft'),
+			('m9', NULL, 'user-1', 'd2', 'inbound', 'a', 'b', 'x', 'updates', 0, 0, NULL, NULL, NULL, NULL),
+			('m10', NULL, 'user-2', 'd1', 'inbound', 'a', 'b', 'x', 'primary', 0, 0, NULL, NULL, NULL, NULL);
+	`);
 
-	const counts = await getMailboxCounts(db, 'user-1');
-	assert.equal(counts.primary_unread, 2);
-	assert.equal(counts.social_unread, 1);
-	assert.equal(counts.inbox_unread, 3);
-	assert.equal(counts.spam, 4);
-	assert.match(sql, /spam_at IS NULL/);
-	assert.match(sql, /spam_at IS NOT NULL/);
-	assert.match(sql, /category = 'primary'/);
-	assert.match(sql, /category = 'social'/);
-	assert.match(
-		sql,
-		/spam_at IS NULL AND direction = 'inbound' AND category = 'primary'/
-	);
-	assert.match(sql, /deleted_at IS NULL AND spam_at IS NOT NULL THEN/);
+	assert.deepEqual(await getMailboxCounts(db, 'user-1', 'd1'), {
+		inbox: 2, inbox_unread: 2,
+		primary: 2, primary_unread: 1,
+		social: 1, social_unread: 1,
+		promotions: 0, promotions_unread: 0,
+		updates: 0, updates_unread: 0,
+		forums: 0, forums_unread: 0,
+		archive: 1, starred: 1, drafts: 1, sent: 1, trash: 1, spam: 1
+	});
+	const combined = await getMailboxCounts(db, 'user-1');
+	assert.equal(combined.inbox, 3);
+	assert.equal(combined.updates_unread, 1);
 });
 
 test('unclassified inbound mail is live inbound with no category or spam source', async () => {

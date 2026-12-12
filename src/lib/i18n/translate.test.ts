@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { localeFromAcceptLanguage, localeShortLabel, matchLocale, parseLocale } from './locales';
-import { translate } from './translate';
+import { loadCatalog, translate } from './translate';
 
 test('matches zh variants to Simplified Chinese', () => {
 	assert.equal(matchLocale('zh'), 'zh-CN');
@@ -29,7 +29,8 @@ test('interpolates params and returns unknown keys as-is', () => {
 	assert.equal(translate('en', 'not.a.real.key'), 'not.a.real.key');
 });
 
-test('loads translated catalogs for starter locales', () => {
+test('loads translated catalogs for starter locales', async () => {
+	await Promise.all([loadCatalog('fr'), loadCatalog('zh-CN'), loadCatalog('es')]);
 	assert.equal(translate('fr', 'nav.inbox'), 'Boîte de réception');
 	assert.equal(translate('zh-CN', 'nav.inbox'), '收件箱');
 	assert.equal(translate('es', 'nav.inbox'), 'Bandeja de entrada');

@@ -1,4 +1,6 @@
 <script lang="ts">
+	import './remix-icons.css';
+
 	let {
 		name,
 		size = 18,
@@ -10,4 +12,4 @@
 	} = $props();
 </script>
 
-<i class="ri-{name} {className}" style="font-size: {size}px; line-height: 1;"></i>
+<i class="ri ri-{name} {className}" style="font-size: {size}px;" aria-hidden="true"></i>

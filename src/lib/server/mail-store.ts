@@ -566,26 +566,19 @@ export async function getMailboxCounts(
 	userId: string,
 	domainId?: string | null
 ): Promise<MailboxCounts> {
-	const bindings: unknown[] = [userId];
-	let scope = 'user_id = ?';
-	if (domainId) {
-		scope += ' AND domain_id = ?';
-		bindings.push(domainId);
-	}
-
-	const thread = 'COALESCE(thread_id, id)';
-
-	const inboxOpen =
-		"deleted_at IS NULL AND archived_at IS NULL AND spam_at IS NULL AND direction = 'inbound'";
+	// FILTER skips non-matching rows before SQLite updates each distinct set.
+	const count = (condition: string) =>
+		`COUNT(DISTINCT COALESCE(e.thread_id, e.id)) FILTER (WHERE ${condition})`;
+	const inbox = viewFilter('inbox');
 	const byCategory = (category: InboxCategory, unread = false) =>
-		`COUNT(DISTINCT CASE WHEN ${inboxOpen} AND category = '${category}'${unread ? ' AND is_read = 0' : ''} THEN ${thread} END)`;
+		count(`${inbox} AND e.category = '${category}'${unread ? ' AND e.is_read = 0' : ''}`);
 
 	const row = await db
 		.prepare(
 			`SELECT
-				COUNT(DISTINCT CASE WHEN ${inboxOpen} THEN ${thread} END) AS inbox,
-				COUNT(DISTINCT CASE WHEN ${inboxOpen} AND is_read = 0 THEN ${thread} END) AS inbox_unread,
-				${byCategory('primary')} AS primary_count,
+				${count(inbox)} AS inbox,
+				${count(`${inbox} AND e.is_read = 0`)} AS inbox_unread,
+				${byCategory('primary')} AS "primary",
 				${byCategory('primary', true)} AS primary_unread,
 				${byCategory('social')} AS social,
 				${byCategory('social', true)} AS social_unread,
@@ -595,57 +588,18 @@ export async function getMailboxCounts(
 				${byCategory('updates', true)} AS updates_unread,
 				${byCategory('forums')} AS forums,
 				${byCategory('forums', true)} AS forums_unread,
-				COUNT(DISTINCT CASE WHEN deleted_at IS NULL AND spam_at IS NULL AND archived_at IS NOT NULL AND (status IS NULL OR status <> 'draft') THEN ${thread} END) AS archive,
-				COUNT(DISTINCT CASE WHEN deleted_at IS NULL AND spam_at IS NULL AND is_starred = 1 AND (status IS NULL OR status <> 'draft') THEN ${thread} END) AS starred,
-				COUNT(DISTINCT CASE WHEN deleted_at IS NULL AND spam_at IS NULL AND status = 'draft' THEN ${thread} END) AS drafts,
-				COUNT(DISTINCT CASE WHEN deleted_at IS NULL AND spam_at IS NULL AND direction = 'outbound' AND (status IS NULL OR status <> 'draft') THEN ${thread} END) AS sent,
-				COUNT(DISTINCT CASE WHEN deleted_at IS NOT NULL THEN ${thread} END) AS trash,
-				COUNT(DISTINCT CASE WHEN deleted_at IS NULL AND spam_at IS NOT NULL THEN ${thread} END) AS spam
-			 FROM emails WHERE ${scope}`
+				${count(viewFilter('archive'))} AS archive,
+				${count(viewFilter('starred'))} AS starred,
+				${count(viewFilter('drafts'))} AS drafts,
+				${count(viewFilter('sent'))} AS sent,
+				${count(viewFilter('trash'))} AS trash,
+				${count(viewFilter('spam'))} AS spam
+			 FROM emails e WHERE e.user_id = ?${domainId ? ' AND e.domain_id = ?' : ''}`
 		)
-		.bind(...bindings)
-		.first<{
-			inbox: number | null;
-			inbox_unread: number | null;
-			primary_count: number | null;
-			primary_unread: number | null;
-			social: number | null;
-			social_unread: number | null;
-			promotions: number | null;
-			promotions_unread: number | null;
-			updates: number | null;
-			updates_unread: number | null;
-			forums: number | null;
-			forums_unread: number | null;
-			archive: number | null;
-			starred: number | null;
-			drafts: number | null;
-			sent: number | null;
-			trash: number | null;
-			spam: number | null;
-		}>();
+		.bind(...(domainId ? [userId, domainId] : [userId]))
+		.first<MailboxCounts>();
 
-	const counts = emptyMailboxCounts();
-	if (!row) return counts;
-	counts.inbox = row.inbox ?? 0;
-	counts.inbox_unread = row.inbox_unread ?? 0;
-	counts.primary = row.primary_count ?? 0;
-	counts.primary_unread = row.primary_unread ?? 0;
-	counts.social = row.social ?? 0;
-	counts.social_unread = row.social_unread ?? 0;
-	counts.promotions = row.promotions ?? 0;
-	counts.promotions_unread = row.promotions_unread ?? 0;
-	counts.updates = row.updates ?? 0;
-	counts.updates_unread = row.updates_unread ?? 0;
-	counts.forums = row.forums ?? 0;
-	counts.forums_unread = row.forums_unread ?? 0;
-	counts.archive = row.archive ?? 0;
-	counts.starred = row.starred ?? 0;
-	counts.drafts = row.drafts ?? 0;
-	counts.sent = row.sent ?? 0;
-	counts.trash = row.trash ?? 0;
-	counts.spam = row.spam ?? 0;
-	return counts;
+	return row ?? emptyMailboxCounts();
 }
 
 export async function countUnread(

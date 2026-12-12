@@ -62,8 +62,8 @@
 		return addresses.find((address) => address.id === thread.address_id) ?? null;
 	}
 
-	// Local copy so stars and reads can flip before the server round trip lands.
-	let items = $state<ThreadSummary[]>([]);
+	// Render the server rows immediately. Optimistic edits last until the next mailbox load.
+	let items = $derived(mailbox.threads);
 	let selected = $state<string[]>([]);
 	let busy = $state(false);
 	let actionError = $state('');
@@ -79,9 +79,7 @@
 	let pressY = 0;
 
 	$effect(() => {
-		const next = mailbox.threads;
-		items = next;
-		const ids = new Set(next.map((thread) => thread.thread_id));
+		const ids = new Set(mailbox.threads.map((thread) => thread.thread_id));
 		selected = untrack(() => selected).filter((id) => ids.has(id));
 	});
 
@@ -227,16 +225,27 @@
 
 	async function toggleStar(thread: ThreadSummary) {
 		const isStarred = !thread.is_starred;
+		actionError = '';
 		items = items.map((row) =>
 			row.thread_id === thread.thread_id ? { ...row, is_starred: isStarred } : row
 		);
 
-		await fetch(`/api/mail/${thread.latest_id}`, {
-			method: 'PATCH',
-			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify({ isStarred })
-		});
-		await invalidateAll();
+		try {
+			const response = await fetch(`/api/mail/${thread.latest_id}`, {
+				method: 'PATCH',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ isStarred })
+			});
+			if (!response.ok) {
+				items = mailbox.threads;
+				actionError = t('mailbox.updateFailed');
+				return;
+			}
+			await invalidateAll();
+		} catch {
+			items = mailbox.threads;
+			actionError = t('mailbox.updateNetwork');
+		}
 	}
 
 	/** Builds a URL for this mailbox with some query params changed. */

@@ -1,0 +1,110 @@
+/* Only bundle the Remix Icon SVGs used by <Icon>. Add a mask here for each new name. */
+.ri {
+	display: inline-block;
+	width: 1em;
+	height: 1em;
+	flex-shrink: 0;
+	vertical-align: -0.125em;
+	background-color: currentColor;
+	mask: var(--ri-icon) center / contain no-repeat;
+}
+
+.ri-add-line { --ri-icon: url('remixicon/icons/System/add-line.svg?no-inline'); }
+.ri-archive-line { --ri-icon: url('remixicon/icons/Business/archive-line.svg?no-inline'); }
+.ri-arrow-down-s-line { --ri-icon: url('remixicon/icons/Arrows/arrow-down-s-line.svg?no-inline'); }
+.ri-arrow-go-back-line { --ri-icon: url('remixicon/icons/Arrows/arrow-go-back-line.svg?no-inline'); }
+.ri-arrow-left-double-line { --ri-icon: url('remixicon/icons/Arrows/arrow-left-double-line.svg?no-inline'); }
+.ri-arrow-left-line { --ri-icon: url('remixicon/icons/Arrows/arrow-left-line.svg?no-inline'); }
+.ri-arrow-left-s-line { --ri-icon: url('remixicon/icons/Arrows/arrow-left-s-line.svg?no-inline'); }
+.ri-arrow-right-double-line { --ri-icon: url('remixicon/icons/Arrows/arrow-right-double-line.svg?no-inline'); }
+.ri-arrow-right-s-line { --ri-icon: url('remixicon/icons/Arrows/arrow-right-s-line.svg?no-inline'); }
+.ri-arrow-up-s-line { --ri-icon: url('remixicon/icons/Arrows/arrow-up-s-line.svg?no-inline'); }
+.ri-at-line { --ri-icon: url('remixicon/icons/Business/at-line.svg?no-inline'); }
+.ri-attachment-2 { --ri-icon: url('remixicon/icons/Editor/attachment-2.svg?no-inline'); }
+.ri-bold { --ri-icon: url('remixicon/icons/Editor/bold.svg?no-inline'); }
+.ri-check-double-line { --ri-icon: url('remixicon/icons/System/check-double-line.svg?no-inline'); }
+.ri-check-line { --ri-icon: url('remixicon/icons/System/check-line.svg?no-inline'); }
+.ri-checkbox-blank-circle-line { --ri-icon: url('remixicon/icons/System/checkbox-blank-circle-line.svg?no-inline'); }
+.ri-checkbox-blank-line { --ri-icon: url('remixicon/icons/System/checkbox-blank-line.svg?no-inline'); }
+.ri-checkbox-fill { --ri-icon: url('remixicon/icons/System/checkbox-fill.svg?no-inline'); }
+.ri-checkbox-indeterminate-line { --ri-icon: url('remixicon/icons/System/checkbox-indeterminate-line.svg?no-inline'); }
+.ri-checkbox-multiple-line { --ri-icon: url('remixicon/icons/System/checkbox-multiple-line.svg?no-inline'); }
+.ri-claude-fill { --ri-icon: url('remixicon/icons/Logos/claude-fill.svg?no-inline'); }
+.ri-close-circle-line { --ri-icon: url('remixicon/icons/System/close-circle-line.svg?no-inline'); }
+.ri-close-line { --ri-icon: url('remixicon/icons/System/close-line.svg?no-inline'); }
+.ri-computer-line { --ri-icon: url('remixicon/icons/Device/computer-line.svg?no-inline'); }
+.ri-contrast-2-line { --ri-icon: url('remixicon/icons/Design/contrast-2-line.svg?no-inline'); }
+.ri-copilot-fill { --ri-icon: url('remixicon/icons/Logos/copilot-fill.svg?no-inline'); }
+.ri-cursor-ai-fill { --ri-icon: url('remixicon/icons/Logos/cursor-ai-fill.svg?no-inline'); }
+.ri-delete-bin-2-line { --ri-icon: url('remixicon/icons/System/delete-bin-2-line.svg?no-inline'); }
+.ri-delete-bin-line { --ri-icon: url('remixicon/icons/System/delete-bin-line.svg?no-inline'); }
+.ri-discord-fill { --ri-icon: url('remixicon/icons/Logos/discord-fill.svg?no-inline'); }
+.ri-download-2-line { --ri-icon: url('remixicon/icons/System/download-2-line.svg?no-inline'); }
+.ri-draft-line { --ri-icon: url('remixicon/icons/Document/draft-line.svg?no-inline'); }
+.ri-equalizer-line { --ri-icon: url('remixicon/icons/Media/equalizer-line.svg?no-inline'); }
+.ri-error-warning-line { --ri-icon: url('remixicon/icons/System/error-warning-line.svg?no-inline'); }
+.ri-external-link-line { --ri-icon: url('remixicon/icons/System/external-link-line.svg?no-inline'); }
+.ri-file-3-line { --ri-icon: url('remixicon/icons/Document/file-3-line.svg?no-inline'); }
+.ri-file-copy-line { --ri-icon: url('remixicon/icons/Document/file-copy-line.svg?no-inline'); }
+.ri-file-pdf-line { --ri-icon: url('remixicon/icons/Document/file-pdf-line.svg?no-inline'); }
+.ri-file-text-line { --ri-icon: url('remixicon/icons/Document/file-text-line.svg?no-inline'); }
+.ri-file-zip-line { --ri-icon: url('remixicon/icons/Document/file-zip-line.svg?no-inline'); }
+.ri-folder-transfer-line { --ri-icon: url('remixicon/icons/Document/folder-transfer-line.svg?no-inline'); }
+.ri-gemini-fill { --ri-icon: url('remixicon/icons/Logos/gemini-fill.svg?no-inline'); }
+.ri-github-fill { --ri-icon: url('remixicon/icons/Logos/github-fill.svg?no-inline'); }
+.ri-global-line { --ri-icon: url('remixicon/icons/Business/global-line.svg?no-inline'); }
+.ri-group-line { --ri-icon: url('remixicon/icons/User & Faces/group-line.svg?no-inline'); }
+.ri-image-line { --ri-icon: url('remixicon/icons/Media/image-line.svg?no-inline'); }
+.ri-inbox-fill { --ri-icon: url('remixicon/icons/Business/inbox-fill.svg?no-inline'); }
+.ri-inbox-line { --ri-icon: url('remixicon/icons/Business/inbox-line.svg?no-inline'); }
+.ri-inbox-unarchive-line { --ri-icon: url('remixicon/icons/Business/inbox-unarchive-line.svg?no-inline'); }
+.ri-information-line { --ri-icon: url('remixicon/icons/System/information-line.svg?no-inline'); }
+.ri-italic { --ri-icon: url('remixicon/icons/Editor/italic.svg?no-inline'); }
+.ri-key-2-line { --ri-icon: url('remixicon/icons/Others/key-2-line.svg?no-inline'); }
+.ri-keyboard-line { --ri-icon: url('remixicon/icons/Device/keyboard-line.svg?no-inline'); }
+.ri-link { --ri-icon: url('remixicon/icons/Editor/link.svg?no-inline'); }
+.ri-list-unordered { --ri-icon: url('remixicon/icons/Editor/list-unordered.svg?no-inline'); }
+.ri-lock-2-line { --ri-icon: url('remixicon/icons/System/lock-2-line.svg?no-inline'); }
+.ri-logout-box-r-line { --ri-icon: url('remixicon/icons/System/logout-box-r-line.svg?no-inline'); }
+.ri-logout-circle-r-line { --ri-icon: url('remixicon/icons/System/logout-circle-r-line.svg?no-inline'); }
+.ri-mail-line { --ri-icon: url('remixicon/icons/Business/mail-line.svg?no-inline'); }
+.ri-mail-open-line { --ri-icon: url('remixicon/icons/Business/mail-open-line.svg?no-inline'); }
+.ri-mail-send-line { --ri-icon: url('remixicon/icons/Business/mail-send-line.svg?no-inline'); }
+.ri-menu-fill { --ri-icon: url('remixicon/icons/System/menu-fill.svg?no-inline'); }
+.ri-menu-line { --ri-icon: url('remixicon/icons/System/menu-line.svg?no-inline'); }
+.ri-microsoft-fill { --ri-icon: url('remixicon/icons/Logos/microsoft-fill.svg?no-inline'); }
+.ri-moon-line { --ri-icon: url('remixicon/icons/Weather/moon-line.svg?no-inline'); }
+.ri-more-line { --ri-icon: url('remixicon/icons/System/more-line.svg?no-inline'); }
+.ri-notification-3-line { --ri-icon: url('remixicon/icons/Media/notification-3-line.svg?no-inline'); }
+.ri-notion-fill { --ri-icon: url('remixicon/icons/Logos/notion-fill.svg?no-inline'); }
+.ri-openai-fill { --ri-icon: url('remixicon/icons/Logos/openai-fill.svg?no-inline'); }
+.ri-pencil-fill { --ri-icon: url('remixicon/icons/Design/pencil-fill.svg?no-inline'); }
+.ri-pencil-line { --ri-icon: url('remixicon/icons/Design/pencil-line.svg?no-inline'); }
+.ri-perplexity-fill { --ri-icon: url('remixicon/icons/Logos/perplexity-fill.svg?no-inline'); }
+.ri-price-tag-3-line { --ri-icon: url('remixicon/icons/Finance/price-tag-3-line.svg?no-inline'); }
+.ri-question-mark { --ri-icon: url('remixicon/icons/Editor/question-mark.svg?no-inline'); }
+.ri-radio-button-line { --ri-icon: url('remixicon/icons/System/radio-button-line.svg?no-inline'); }
+.ri-refresh-line { --ri-icon: url('remixicon/icons/System/refresh-line.svg?no-inline'); }
+.ri-reply-line { --ri-icon: url('remixicon/icons/Business/reply-line.svg?no-inline'); }
+.ri-robot-2-line { --ri-icon: url('remixicon/icons/User & Faces/robot-2-line.svg?no-inline'); }
+.ri-save-line { --ri-icon: url('remixicon/icons/Device/save-line.svg?no-inline'); }
+.ri-search-line { --ri-icon: url('remixicon/icons/System/search-line.svg?no-inline'); }
+.ri-send-plane-2-fill { --ri-icon: url('remixicon/icons/Business/send-plane-2-fill.svg?no-inline'); }
+.ri-send-plane-fill { --ri-icon: url('remixicon/icons/Business/send-plane-fill.svg?no-inline'); }
+.ri-send-plane-line { --ri-icon: url('remixicon/icons/Business/send-plane-line.svg?no-inline'); }
+.ri-settings-3-line { --ri-icon: url('remixicon/icons/System/settings-3-line.svg?no-inline'); }
+.ri-share-forward-line { --ri-icon: url('remixicon/icons/System/share-forward-line.svg?no-inline'); }
+.ri-slack-fill { --ri-icon: url('remixicon/icons/Logos/slack-fill.svg?no-inline'); }
+.ri-smartphone-line { --ri-icon: url('remixicon/icons/Device/smartphone-line.svg?no-inline'); }
+.ri-spam-2-line { --ri-icon: url('remixicon/icons/System/spam-2-line.svg?no-inline'); }
+.ri-sparkling-line { --ri-icon: url('remixicon/icons/Weather/sparkling-line.svg?no-inline'); }
+.ri-star-fill { --ri-icon: url('remixicon/icons/System/star-fill.svg?no-inline'); }
+.ri-star-line { --ri-icon: url('remixicon/icons/System/star-line.svg?no-inline'); }
+.ri-star-off-line { --ri-icon: url('remixicon/icons/System/star-off-line.svg?no-inline'); }
+.ri-sun-line { --ri-icon: url('remixicon/icons/Weather/sun-line.svg?no-inline'); }
+.ri-terminal-box-line { --ri-icon: url('remixicon/icons/Development/terminal-box-line.svg?no-inline'); }
+.ri-time-line { --ri-icon: url('remixicon/icons/System/time-line.svg?no-inline'); }
+.ri-underline { --ri-icon: url('remixicon/icons/Editor/underline.svg?no-inline'); }
+.ri-user-add-line { --ri-icon: url('remixicon/icons/User & Faces/user-add-line.svg?no-inline'); }
+.ri-user-line { --ri-icon: url('remixicon/icons/User & Faces/user-line.svg?no-inline'); }
+.ri-user-settings-line { --ri-icon: url('remixicon/icons/User & Faces/user-settings-line.svg?no-inline'); }

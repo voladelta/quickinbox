@@ -307,7 +307,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 		}
 	}
 
-	const needsSetup = db ? (await countUsers(db)) === 0 : false;
+	const needsSetup = db && !event.locals.user ? (await countUsers(db)) === 0 : false;
 
 	if (
 		needsSetup &&
