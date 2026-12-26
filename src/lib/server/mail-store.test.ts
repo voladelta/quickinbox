@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import type { D1Database } from '@cloudflare/workers-types';
+import type { D1Database, R2Bucket } from '@cloudflare/workers-types';
 import type { EmailRow } from '$lib/types';
 import { buildThreadParticipants } from './thread-participants';
 import { createTestDb, insertTestUser, type Sqlite } from './test-db';
 import {
 	countUnclassifiedInbound,
+	emptyTrash,
 	getMailboxCounts,
 	getMailboxCursor,
 	listForwardThreadMessages,
@@ -406,5 +407,100 @@ describe('archive from the bin', () => {
 		assert.deepEqual(await idsIn(db, 'user-1', 'trash'), ['to-trash']);
 		assert.deepEqual(await idsIn(db, 'user-1', 'spam'), ['to-spam']);
 		assert.deepEqual(await idsIn(db, 'user-1', 'archive'), []);
+	});
+});
+
+describe('emptyTrash', () => {
+	function setup() {
+		const { db, sqlite } = createTestDb();
+		insertTestUser(sqlite, 'user-1');
+		insertTestUser(sqlite, 'user-2');
+		sqlite
+			.query(
+				`INSERT INTO domains (id, name) VALUES ('dom-1', 'one.example'), ('dom-2', 'two.example')`
+			)
+			.run();
+		const insert = sqlite.query(
+			`INSERT INTO emails (
+				id, user_id, domain_id, direction, from_addr, to_addr, subject, thread_id,
+				deleted_at, archived_at, spam_at
+			) VALUES (?, ?, ?, 'inbound', 'sam@other.test', 'ada@example.com', ?, ?, ?, ?, ?)`
+		);
+		const add = (
+			id: string,
+			userId: string,
+			opts: {
+				domainId?: string | null;
+				deletedAt?: string | null;
+				archivedAt?: string | null;
+				spamAt?: string | null;
+			} = {}
+		) =>
+			insert.run(
+				id,
+				userId,
+				opts.domainId ?? null,
+				id,
+				id,
+				opts.deletedAt ?? null,
+				opts.archivedAt ?? null,
+				opts.spamAt ?? null
+			);
+		return { db, sqlite, add };
+	}
+
+	test('permanently deletes all trashed mail and attachments for the user only', async () => {
+		const { db, sqlite, add } = setup();
+		add('trash-1', 'user-1', { domainId: 'dom-1', deletedAt: '2026-02-01 00:00:00' });
+		add('trash-2', 'user-1', { domainId: 'dom-2', deletedAt: '2026-02-02 00:00:00' });
+		add('inbox-1', 'user-1', { domainId: 'dom-1' });
+		add('spam-1', 'user-1', { domainId: 'dom-1', spamAt: '2026-02-02 00:00:00' });
+		add('other-trash', 'user-2', { deletedAt: '2026-02-03 00:00:00' });
+
+		sqlite
+			.query(
+				`INSERT INTO email_attachments (id, email_id, filename, content_type, size_bytes, content_base64, storage_key)
+				 VALUES ('att-1', 'trash-1', 'note.txt', 'text/plain', 5, '', 'r2/trash-1/note.txt')`
+			)
+			.run();
+
+		const deletedKeys: string[] = [];
+		const bucket = {
+			delete: async (key: string) => {
+				deletedKeys.push(key);
+			}
+		} as unknown as R2Bucket;
+
+		const removed = await emptyTrash(db, bucket, 'user-1');
+
+		assert.equal(removed, 2);
+		assert.deepEqual(deletedKeys, ['r2/trash-1/note.txt']);
+		assert.equal((await getMailboxCounts(db, 'user-1')).trash, 0);
+		assert.equal((await getMailboxCounts(db, 'user-1')).inbox, 1);
+		assert.equal((await getMailboxCounts(db, 'user-1')).spam, 1);
+		assert.equal((await getMailboxCounts(db, 'user-2')).trash, 1);
+		assert.equal(
+			(sqlite.query('SELECT COUNT(*) AS n FROM email_attachments').all()[0] as { n: number }).n,
+			0
+		);
+	});
+
+	test('scopes emptying trash to the active domain when domainId is provided', async () => {
+		const { db, add } = setup();
+		add('trash-dom-1', 'user-1', { domainId: 'dom-1', deletedAt: '2026-02-01 00:00:00' });
+		add('trash-dom-2', 'user-1', { domainId: 'dom-2', deletedAt: '2026-02-02 00:00:00' });
+
+		const removed = await emptyTrash(db, undefined, 'user-1', 'dom-1');
+
+		assert.equal(removed, 1);
+		assert.equal((await getMailboxCounts(db, 'user-1', 'dom-1')).trash, 0);
+		assert.equal((await getMailboxCounts(db, 'user-1', 'dom-2')).trash, 1);
+	});
+
+	test('returns 0 when trash is already empty', async () => {
+		const { db, add } = setup();
+		add('inbox-1', 'user-1', { domainId: 'dom-1' });
+
+		assert.equal(await emptyTrash(db, undefined, 'user-1'), 0);
 	});
 });

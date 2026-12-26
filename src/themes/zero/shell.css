@@ -619,6 +619,7 @@
 [data-ui-theme='zero'] .z-chips {
 	display: flex;
 	flex-wrap: wrap;
+	align-items: center;
 	gap: 0.25rem;
 	padding: 0.45rem 0.75rem 0.3rem;
 }
@@ -703,6 +704,35 @@
 [data-ui-theme='zero'] .z-chip[data-chip='starred'].active {
 	background: #eab308;
 	color: #141414;
+}
+
+[data-ui-theme='zero'] .z-chip-danger {
+	margin-left: auto;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.3rem;
+	border: 1px solid #fccdd5;
+	background: #fde4e9;
+	color: #f43f5e;
+	--icon-color: #f43f5e;
+}
+
+[data-ui-theme='zero'][data-theme='dark'] .z-chip-danger {
+	border-color: #6e2532;
+	background: #411d23;
+}
+
+[data-ui-theme='zero'] .z-chip-danger:hover:not(:disabled) {
+	background: color-mix(in srgb, #fccdd5 70%, transparent);
+}
+
+[data-ui-theme='zero'][data-theme='dark'] .z-chip-danger:hover:not(:disabled) {
+	background: color-mix(in srgb, #6e2532 70%, transparent);
+}
+
+[data-ui-theme='zero'] .z-chip-danger:disabled {
+	opacity: 0.5;
+	cursor: default;
 }
 
 [data-ui-theme='zero'] .z-rows {

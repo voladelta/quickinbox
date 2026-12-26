@@ -32,6 +32,7 @@
 	let selected = $state<string[]>([]);
 	// Render the server rows immediately. Optimistic edits last until the next mailbox load.
 	let items = $derived(mailbox.threads);
+	let busy = $state(false);
 	let refreshing = $state(false);
 	let isMac = $state(true);
 	let viewsOpen = $state(false);
@@ -48,6 +49,9 @@
 	const threadId = $derived($page.url.searchParams.get('thread'));
 	const counts = $derived(($page.data.counts ?? null) as MailboxCounts | null);
 	const showCategoryTabs = $derived(view === 'inbox' && !filters.labelId);
+	const hasTrashItems = $derived(
+		view === 'trash' && ((counts?.trash ?? 0) > 0 || mailbox.total > 0)
+	);
 	const chip = $derived(
 		filters.unreadOnly ? 'unread' : filters.starredOnly ? 'starred' : 'all'
 	);
@@ -61,7 +65,7 @@
 		const url = new URL($page.url);
 		if (id) url.searchParams.set('thread', id);
 		else url.searchParams.delete('thread');
-		void goto(`${url.pathname}?${url.searchParams.toString()}`.replace(/\?$/, ''), {
+		return goto(`${url.pathname}?${url.searchParams.toString()}`.replace(/\?$/, ''), {
 			keepFocus: true,
 			noScroll: true,
 			replaceState: true
@@ -141,9 +145,21 @@
 	}
 
 	async function act(action: string, ids: string[]) {
+		if (busy) return;
 		if (!confirmIfPermanent(action, ids.length)) return;
-		await runMailAction(action, ids);
-		await invalidateAll();
+		busy = true;
+		try {
+			await runMailAction(action, ids);
+			if (action === 'empty-trash' || action === 'empty-spam') {
+				selected = [];
+				if (threadId) await setThread(null);
+			} else if (threadId && ids.includes(threadId)) {
+				await setThread(null);
+			}
+			await invalidateAll();
+		} finally {
+			busy = false;
+		}
 	}
 
 	function onRowClick(thread: ThreadSummary, event: MouseEvent) {
@@ -318,6 +334,17 @@
 			>
 				{t('nav.starred')}
 			</button>
+			{#if hasTrashItems}
+				<button
+					type="button"
+					class="z-chip z-chip-danger"
+					disabled={busy}
+					onclick={() => void act('empty-trash', [])}
+				>
+					<Icon name="Trash" size={12} />
+					{t('mailbox.emptyTrash')}
+				</button>
+			{/if}
 		</div>
 
 		<div class="z-rows">

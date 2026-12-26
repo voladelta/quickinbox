@@ -873,11 +873,15 @@ export async function listThreadUserCategories(
 export async function emptyTrash(
 	db: D1Database,
 	bucket: R2Bucket | undefined,
-	userId: string
+	userId: string,
+	domainId?: string | null
 ): Promise<number> {
 	const { results } = await db
-		.prepare('SELECT id FROM emails WHERE user_id = ? AND deleted_at IS NOT NULL')
-		.bind(userId)
+		.prepare(
+			`SELECT id FROM emails
+			 WHERE user_id = ? AND deleted_at IS NOT NULL${domainId ? ' AND domain_id = ?' : ''}`
+		)
+		.bind(...(domainId ? [userId, domainId] : [userId]))
 		.all<{ id: string }>();
 
 	return deleteEmailsPermanently(

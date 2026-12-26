@@ -53,6 +53,9 @@
 			: META[view]
 	);
 	const showCategoryTabs = $derived(view === 'inbox' && !filters.labelId);
+	const hasTrashItems = $derived(
+		view === 'trash' && ((counts?.trash ?? 0) > 0 || mailbox.total > 0)
+	);
 	const addresses = $derived(($currentPage.data.addresses ?? []) as MailAddress[]);
 
 	/** The identity a conversation arrived on — shown only when it disambiguates. */
@@ -606,6 +609,7 @@
 								<button
 									type="button"
 									class="menu-item danger"
+									disabled={busy || !hasTrashItems}
 									onclick={() => run('empty-trash', [])}
 								>
 									<Icon name="delete-bin-2-line" size={15} /> {t('mailbox.emptyTrash')}
@@ -627,6 +631,18 @@
 		</div>
 
 		<div class="toolbar-right">
+			{#if hasTrashItems && !someSelected}
+				<button
+					type="button"
+					class="pill pill-danger"
+					disabled={busy}
+					onclick={() => run('empty-trash', [])}
+				>
+					<Icon name="delete-bin-2-line" size={14} />
+					{t('mailbox.emptyTrash')}
+				</button>
+			{/if}
+
 			<button
 				type="button"
 				class="pill unread-pill"
@@ -1150,9 +1166,13 @@
 		transition: background 0.15s, color 0.15s, box-shadow 0.15s;
 	}
 
-	.pill:hover {
+	.pill:hover:not(:disabled) {
 		background: var(--color-surface-muted);
 		color: var(--color-text);
+	}
+
+	.pill:disabled {
+		opacity: 0.4;
 	}
 
 	.pill-on {
@@ -1160,6 +1180,18 @@
 		font-weight: 500;
 		background: var(--color-surface-hover);
 		box-shadow: inset 0 0 0 1px transparent;
+	}
+
+	.pill-danger {
+		color: var(--tone-bad-fg);
+		background: var(--tone-bad-bg);
+		box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-danger) 25%, transparent);
+		white-space: nowrap;
+	}
+
+	.pill-danger:hover:not(:disabled) {
+		color: var(--tone-bad-fg);
+		background: color-mix(in srgb, var(--tone-bad-bg) 80%, var(--color-danger) 20%);
 	}
 
 	.filter-count {
@@ -1254,8 +1286,13 @@
 		color: var(--color-text);
 	}
 
-	.menu-item.danger:hover {
+	.menu-item.danger:hover:not(:disabled) {
 		color: var(--color-danger);
+	}
+
+	.menu-item:disabled {
+		opacity: 0.4;
+		pointer-events: none;
 	}
 
 	/* --- search note --- */

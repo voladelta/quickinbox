@@ -118,7 +118,12 @@ export const POST: RequestHandler = async ({ request, locals, platform }) => {
 			);
 			break;
 		case 'empty-trash':
-			affected = await emptyTrash(db, platform?.env.ATTACHMENTS, locals.user.id);
+			affected = await emptyTrash(
+				db,
+				platform?.env.ATTACHMENTS,
+				locals.user.id,
+				locals.activeDomainId
+			);
 			break;
 		case 'empty-spam':
 			affected = await emptySpam(db, platform?.env.ATTACHMENTS, locals.user.id);
